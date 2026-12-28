@@ -615,12 +615,15 @@ export function App() {
   useEffect(()=>{
     const toTop = () => window.scrollTo({ top:0, left:0, behavior:"instant" });
     toTop();
-    const raf = requestAnimationFrame(toTop);
     const anchor = location.hash.slice(1);
+    if (!anchor) {
+      const raf = requestAnimationFrame(toTop);
+      const timer = setTimeout(toTop, 60);
+      return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+    }
     let tries = 0;
     let timer = 0;
     const settle = () => {
-      if (!anchor) { toTop(); return; }
       const target = document.getElementById(anchor);
       if (target) {
         const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 84);
@@ -630,7 +633,7 @@ export function App() {
       if (tries++ < 20) timer = setTimeout(settle, 50);
     };
     timer = setTimeout(settle, 60);
-    return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+    return () => clearTimeout(timer);
   },[path]);
   useEffect(()=>{
     const els=Array.from(document.querySelectorAll(".reveal,.reveal-fade"));
