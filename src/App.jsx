@@ -4,8 +4,9 @@ const projects = [
   { title:"ATM Workload Analytics", category:"Performance Analysis", year:"2026", image:null, imageFile:"project-atm-workload.jpg", description:"Analyzed 300,000 synthetic ATM transactions and modeled normal and suspicious workloads through an interactive Streamlit dashboard.", tags:["Python","Streamlit","KMeans","PCA"], github:"https://github.com/San-Yamin/atm-workload-project" },
   { title:"AI Fraud Detection & Adversarial Robustness", category:"AI Security", year:"2026", image:null, imageFile:"project-ai-fraud-detection.jpg", description:"Built an XGBoost-based digital banking fraud detection system with explainability, adversarial testing, and interactive monitoring.", tags:["XGBoost","Adversarial AI","Explainability","Streamlit"], github:"https://github.com/San-Yamin/AI_Fraud_Adversarial" },
   { title:"Intelligent Endpoint DLP System", category:"Endpoint Security", year:"2026", image:null, imageFile:"project-usb-dlp.jpg", description:"Developed a Python endpoint security prototype that monitors USB activity, scans sensitive files, scores risk, and applies Allow, Alert, or Block policies.", tags:["Python","DLP","USB Monitoring","Incident Response"], github:null },
+  { title:"USB Sample Enhanced", category:"Endpoint Security", year:"2026", image:null, imageFile:"project-usb-sample-enhanced.jpg", description:"Extended an open-source USB sample project into a modular Python 2.0 package with device detection and monitoring, enforcement policies, and a device registry with history tracking.", tags:["Python","USB Monitoring","Policy Enforcement","OOP"], github:"https://github.com/San-Yamin/usb-sample-enhanced" },
   { title:"CodeVerse", category:"Web Development", year:"2023", image:"/assets/codeverse.jpg", description:"An interactive coding-learning website designed for children aged 6 to 17.", tags:["HTML","CSS","JavaScript"], github:null },
-  { title:"Life on Land", category:"Data", year:"2024", image:"/assets/life-on-land.jpg", description:"A database project analyzing Myanmar biodiversity, forest cover, carbon sequestration, and land use.", tags:["MySQL","Data analysis","Sustainability"], github:null },
+  { title:"Life on Land", category:"Data", year:"2024", image:"/assets/life-on-land.jpg", description:"A database project analyzing Myanmar biodiversity, forest cover, carbon sequestration, and land use.", tags:["MySQL","Data analysis","Sustainability"], github:"https://github.com/San-Yamin/Life-on-Land" },
   { title:"Solar Shine Pathways", category:"Engineering", year:"2024", image:null, imageFile:"project-solar-shine.jpg", description:"A solar-powered streetlight system designed for energy efficiency and safer public spaces.", tags:["Circuits","Solar","Hardware"], github:null },
   { title:"CyberAttack Log Analysis", category:"Distributed Security", year:"2026", image:"/assets/cyberattack.jpg", description:"A distributed system that analyzes network and system logs to identify suspicious activity and cyber threats.", tags:["Python","Hadoop","Log analysis"], github:"https://github.com/San-Yamin/disturbed_cyberattack_log_analysis" },
   { title:"Crypto Escape Room", category:"Cybersecurity", year:"2026", image:"/assets/ctf.jpg", description:"Developed Crypto Escape Room, a cybersecurity learning project using Python Flask.", tags:["Python","Flask","Cryptography"], github:"https://github.com/San-Yamin/crypto-learning-web" },
@@ -214,11 +215,12 @@ function PhotoLightbox({ src, alt, title, subtitle, onClose, returnFocusRef }) {
 }
 
 function ProjectLightbox({ project, rect, onClose }) {
-  const src = project.image || `/images-to-add/${project.imageFile}`;
+  const src = project.image || (project.imageFile ? `/images-to-add/${project.imageFile}` : null);
   const imgRef = useRef(null);
   const closeRef = useRef(null);
   const previousFocusRef = useRef(null);
   const [closing, setClosing] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const close = () => { if (closing) return; setClosing(true); setTimeout(onClose, 180); };
 
@@ -264,17 +266,17 @@ function ProjectLightbox({ project, rect, onClose }) {
     <div className={`lightbox${closing ? " closing" : ""}`} role="dialog" aria-modal="true" aria-label={`${project.title} preview`} onClick={close}>
        <button className="lightbox-close" ref={closeRef} onClick={event=>{event.stopPropagation();close();}} aria-label="Close preview">×</button>
       <figure className="lightbox-figure" onClick={event => event.stopPropagation()}>
-        <img ref={imgRef} src={src} alt={project.title} />
+        {src && !imgFailed
+          ? <img ref={imgRef} src={src} alt={project.title} onError={() => setImgFailed(true)} />
+          : <div className="image-slot" role="img" aria-label={`Image placeholder for ${project.title}`}><span>ADD PHOTO</span><strong>{project.imageFile || "project image"}</strong><small>public/images-to-add/</small></div>}
         <figcaption className="lightbox-caption">
-          <strong>
-            {project.title}
-            {project.github && (
-              <a className="lightbox-github-inline" href={project.github} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} on GitHub`} onClick={e => e.stopPropagation()}>
-                <ExternalArrow />
-              </a>
-            )}
-          </strong>
+          <strong>{project.title}</strong>
           <span>{project.category} · {project.year}</span>
+          {project.github && (
+            <a className="lightbox-github-link" href={project.github} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} on GitHub`} onClick={e => e.stopPropagation()}>
+              View on GitHub <ExternalArrow />
+            </a>
+          )}
         </figcaption>
       </figure>
     </div>
